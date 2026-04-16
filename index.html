@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="hy">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Տաք Կարտոֆիլ</title>
+
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      text-align: center;
+      background: #111;
+      color: white;
+      margin: 0;
+      padding: 20px;
+    }
+
+    h1 {
+      font-size: 2rem;
+    }
+
+    #word {
+      font-size: 2.8rem;
+      margin: 40px 0;
+      padding: 40px 20px;
+      border-radius: 20px;
+      background: #222;
+      transition: transform 0.1s ease, background 0.2s ease;
+      user-select: none;
+    }
+
+    /* Tap animation */
+    #word:active {
+      transform: scale(0.95);
+      background: #333;
+    }
+
+    button {
+      font-size: 1.2rem;
+      padding: 12px 20px;
+      margin: 10px;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+    }
+
+    #startGameBtn { background: green; color: white; }
+    #backBtn { background: gray; color: white; }
+
+    #gameOver {
+      color: red;
+      font-size: 2rem;
+      margin-top: 20px;
+      display: none;
+    }
+
+    input[type="range"] {
+      width: 80%;
+      margin: 20px 0;
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- HOME SCREEN -->
+  <div id="homeScreen">
+    <h1>Տաք Կարտոշկա 🔥🥔</h1>
+
+    <p>Ընտրիր ժամանակը</p>
+    <div id="timeDisplay">4:00</div>
+
+    <input type="range" id="timeSlider">
+
+    <br>
+    <button id="startGameBtn">Սկսել</button>
+  </div>
+
+  <!-- GAME SCREEN -->
+  <div id="gameScreen" style="display:none;">
+    <h1>Տաք Կարտոֆիլ 🔥</h1>
+
+    <div id="word">Սեղմիր բառի վրա</div>
+
+    <div id="gameOver">💥 Պայթեց!</div>
+
+    <button id="backBtn">Վերադառնալ</button>
+  </div>
+
+  <script>
+    const words = [
+"արև","ծառ","ջուր","հաց","շուն","կատու","գիրք","մայր","հայր","տուն",
+"դպրոց","ուսուցիչ","ծով","լեռ","Հայաստան","երգ","պար","ծաղիկ","թիթեռ","ամպ",
+"ձմեռ","ամառ","գարուն","աշուն","ձյուն","անձրև","կամուրջ","ձկնորս","աստղ","լուսին",
+"երաժշտություն","նկար","բժիշկ","հիվանդանոց","ճանապարհ","մեքենա","ինքնաթիռ","ձի","կով","հավ",
+"ազատություն","բարեկամ","սեր","ուրախություն","երազ","ճաշ","պանիր","գինի","հավաքույթ","տոն",
+"Ռուսաստան","Վրաստան","Ֆրանսիա","Գերմանիա","Իտալիա","Իսպանիա","Պորտուգալիա","Հոլանդիա","Բելգիա","Շվեյցարիա",
+"Ավստրիա","Լեհաստան","Չեխիա","Հունգարիա","Ռումինիա","Բուլղարիա","Հունաստան","Ուկրաինա","Բելառուս","Ղազախստան",
+"Ուզբեկստան","Շվեդիա","Նորվեգիա","Դանիա","Ֆինլանդիա","Բրազիլիա","Արգենտինա"
+    ];
+
+    let remainingWords = [];
+    let timer;
+    let timeLeft = 0;
+
+    const wordEl = document.getElementById("word");
+    const gameOverEl = document.getElementById("gameOver");
+
+    const homeScreen = document.getElementById("homeScreen");
+    const gameScreen = document.getElementById("gameScreen");
+
+    const timeSlider = document.getElementById("timeSlider");
+    const timeDisplay = document.getElementById("timeDisplay");
+
+    // TIME SETTINGS
+    const minTime = 142; // 2:22
+    const maxTime = 427; // 7:07
+
+    timeSlider.min = minTime;
+    timeSlider.max = maxTime;
+    timeSlider.value = 240;
+
+    function formatTime(seconds) {
+      const m = Math.floor(seconds / 60);
+      const s = seconds % 60;
+      return m + ":" + (s < 10 ? "0" + s : s);
+    }
+
+    timeDisplay.textContent = formatTime(timeSlider.value);
+
+    timeSlider.addEventListener("input", () => {
+      timeDisplay.textContent = formatTime(timeSlider.value);
+    });
+
+    function getRandomWord() {
+      if (remainingWords.length === 0) {
+        remainingWords = [...words];
+      }
+
+      const randomIndex = Math.floor(Math.random() * remainingWords.length);
+      const word = remainingWords[randomIndex];
+      remainingWords.splice(randomIndex, 1);
+
+      return word;
+    }
+
+    function startGame() {
+      homeScreen.style.display = "none";
+      gameScreen.style.display = "block";
+
+      gameOverEl.style.display = "none";
+      nextWord();
+
+      timeLeft = parseInt(timeSlider.value);
+
+      timer = setInterval(() => {
+        timeLeft--;
+
+        if (timeLeft <= 0) {
+          clearInterval(timer);
+          explode();
+        }
+      }, 1000);
+    }
+
+    function nextWord() {
+      // small animation reset
+      wordEl.style.transform = "scale(0.9)";
+      setTimeout(() => {
+        wordEl.textContent = getRandomWord();
+        wordEl.style.transform = "scale(1)";
+      }, 80);
+    }
+
+    function explode() {
+      wordEl.textContent = "";
+      gameOverEl.style.display = "block";
+    }
+
+    function goBack() {
+      clearInterval(timer);
+      gameScreen.style.display = "none";
+      homeScreen.style.display = "block";
+    }
+
+    document.getElementById("startGameBtn").addEventListener("click", startGame);
+    document.getElementById("backBtn").addEventListener("click", goBack);
+
+    // 👇 THIS is the key change
+    wordEl.addEventListener("click", nextWord);
+  </script>
+</body>
+</html>
